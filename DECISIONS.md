@@ -82,6 +82,11 @@ Every major decision for Crowdcast, with the reasoning. Newest decisions at the 
 **Why:** A photo of 11 players was counted as 18, because people too tall for one tile were found as two halves. It now counts 9.
 **Cost, accepted knowingly:** groups of 14–38 went from MAE 18.2 to 18.53 (median 3.5 → 4.5, within 2 people 27% → 19%). COCO 3.43 → 3.45, ShanghaiTech B 16.3 → 16.24, A stayed at 86.9. The fix did not meet the rule of leaving larger groups no worse, and was shipped because the double counting is a visible error on ordinary photos ([notebook 08](notebooks/08_tile_join_fix.ipynb)).
 
+### 16. Keep EfficientDet-Lite4, not the bigger D2 (2026-11-29)
+**Question:** a line of 11 cricketers is counted as 9. Would EfficientDet-D2 do better?
+**Result (tuning photos only, [notebook 09](notebooks/09_d2_detector_check.ipynb)):** D2 counts that photo as exactly 11, but it is not better overall. COCO 1–13 average error is 3.36 at best against 3.07 now, and Open Images 14–38 is 31.2 at best against 30.3. Its peak memory is 2.9 GB, against about 1.3 GB now, too much for free hosting.
+**Decision:** keep Lite4 with tiles. Tall people standing close together remain a known weak spot.
+
 ---
 
 ## Open decisions

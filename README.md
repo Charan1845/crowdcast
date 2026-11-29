@@ -137,6 +137,7 @@ notebooks/
   06_hybrid_heldout_test.ipynb       final test of the hybrid counter on held-out photos
   07_large_groups.ipynb              tiling and a group check for 14–38 people (Open Images)
   08_tile_join_fix.ipynb             joining people cut in half by a tile edge
+  09_d2_detector_check.ipynb         would the bigger EfficientDet-D2 count better? (no: kept Lite4)
 app/
   streamlit_app.py                   entry point
   app_pages/count_crowd.py           the counting page
