@@ -2,14 +2,14 @@
 
 **Count the people in a crowd photo, from a small group to a packed stadium.**
 
-**â–¶ Live demo: [crowdcast-charan.streamlit.app](https://crowdcast-charan.streamlit.app)**
+**▶ Live demo: [crowdcast-charan.streamlit.app](https://crowdcast-charan.streamlit.app)**
 
 > Every number below is a real measured result on held-out test data. The free host puts the app to sleep after a few days without visitors; if you see a "wake up" button, it takes about a minute to start.
 
 | | Model | Result on unseen test data |
 |---|---|---|
-| ðŸ‘¥ **People counting**, street scenes | VGG-16 CSRNet (transfer learning) | **MAE 13.4** people (ShanghaiTech B; baseline 72.0, published 10.6) |
-| ðŸ‘¥ **People counting**, dense crowds | VGG-16 CSRNet (transfer learning) | **MAE 79.6** people (ShanghaiTech A; baseline 301.8, published 68.2) |
+| 👥 **People counting**, street scenes | VGG-16 CSRNet (transfer learning) | **MAE 13.4** people (ShanghaiTech B; baseline 72.0, published 10.6) |
+| 👥 **People counting**, dense crowds | VGG-16 CSRNet (transfer learning) | **MAE 79.6** people (ShanghaiTech A; baseline 301.8, published 68.2) |
 
 ## What it does
 
@@ -18,34 +18,34 @@ A Streamlit app: upload any photo, from a small group to a packed stadium. It pi
 - **Small groups:** a person detector finds each person, draws a numbered box around them, and gives an **exact count**.
 - **Crowds:** CSRNet estimates the count from a **density map** and shows a heatmap of where the crowd is.
 
-> âš ï¸ **Known limit:** eye-level groups of about 40â€“150 people have not been measured. See [Limitations](#limitations).
+> ⚠️ **Known limit:** eye-level groups of about 40–150 people have not been measured. See [Limitations](#limitations).
 
 ## How it works
 
 ### Choosing the method automatically
 
 ```
- Photo â”€â”€â–º CSRNet (Street) estimate + person detector (with tiles for 5+ people)
-                     â”‚
-                     â”œâ”€ Street â‰¤ 40 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º detector: one box per person
-                     â”‚
-                     â””â”€ Street > 40 â”€â”€â–º Dense estimate > 250? â”€â”€yesâ”€â”€â–º Dense crowd density map
-                                               â”‚
-                                               no â”€â”€â–º 8+ people, boxes cover < 15% of the photo?
-                                                          â”œâ”€ yes â”€â”€â–º detector (a group, not a crowd)
-                                                          â””â”€ no â”€â”€â”€â–º Street scene density map
+ Photo ──► CSRNet (Street) estimate + person detector (with tiles for 5+ people)
+                     │
+                     ├─ Street ≤ 40 ──────────────────────────────► detector: one box per person
+                     │
+                     └─ Street > 40 ──► Dense estimate > 250? ──yes──► Dense crowd density map
+                                               │
+                                               no ──► 8+ people, boxes cover < 15% of the photo?
+                                                          ├─ yes ──► detector (a group, not a crowd)
+                                                          └─ no ───► Street scene density map
 ```
 
 - **Why a detector for small groups:** CSRNet was trained on crowds filmed from above. On everyday photos of a few people it "sees" heads in textures (trees, windows, patterned objects) and overcounts. A detector trained on everyday photos counts small groups exactly.
 - **Why not the detector for crowds:** it misses most people when heads overlap. It found about 9 people in validation crowds averaging 561.
-- **Detector:** EfficientDet-Lite4 (TensorFlow Lite, pretrained on COCO), keeping "person" detections with confidence â‰¥ 0.25. It's as accurate as the full EfficientDet-D2 on our validation photos (1.47 vs 1.48 people off) but uses about 64 MB of memory instead of 1.35 GB, which is what lets it run on free hosting. It returns at most 25 people, so a full 25 falls back to CSRNet.
+- **Detector:** EfficientDet-Lite4 (TensorFlow Lite, pretrained on COCO), keeping "person" detections with confidence ≥ 0.25. It's as accurate as the full EfficientDet-D2 on our validation photos (1.47 vs 1.48 people off) but uses about 64 MB of memory instead of 1.35 GB, which is what lets it run on free hosting. It returns at most 25 people, so a full 25 falls back to CSRNet.
 - **Larger groups:** once the detector finds 5 or more people, it also checks four overlapping tiles of the photo and merges duplicates. This gets past its 25-object limit and finds smaller people ([notebook 07](notebooks/07_large_groups.ipynb)).
 - **Thresholds** (0.25, 40, 250) were tuned on **validation photos only**: COCO groups and ShanghaiTech A and B validation splits. See [DECISIONS.md](DECISIONS.md) #10 and #11.
 
 ### People counting: CSRNet with a VGG-16 front end
 
 ```
- Crowd photo â”€â”€â–º VGG-16 front end â”€â”€â–º 6 dilated conv layers â”€â”€â–º density map â”€â”€â–º sum = people count
+ Crowd photo ──► VGG-16 front end ──► 6 dilated conv layers ──► density map ──► sum = people count
                 (pretrained on ImageNet,  (trained from scratch;
                  last block fine-tuned)    wider view, no extra shrinking)
 ```
@@ -65,7 +65,7 @@ Why each choice was made (CSRNet over YOLO, transfer learning, Streamlit): [DECI
 
 ## Results
 
-### People counting: ShanghaiTech Part B (street scenes, 316 test images, 9â€“539 people each)
+### People counting: ShanghaiTech Part B (street scenes, 316 test images, 9–539 people each)
 
 | Model | Test MAE | Test RMSE |
 |---|---|---|
@@ -77,7 +77,7 @@ Why each choice was made (CSRNet over YOLO, transfer learning, Streamlit): [DECI
 - Error grows with crowd size: about 3 people on the smallest crowds, about 25 on the largest.
 - **Stopped by hand:** training ended after 13 epochs, with no new best for 3 epochs and an already tiny learning rate. The best epoch (10) was saved during training and is the one tested. [Notebook](notebooks/03_counting_model_partB.ipynb)
 
-### People counting: ShanghaiTech Part A (dense crowds, 182 test images, 66â€“2,256 people each)
+### People counting: ShanghaiTech Part A (dense crowds, 182 test images, 66–2,256 people each)
 
 | Model | Test MAE | Test RMSE |
 |---|---|---|
@@ -87,7 +87,7 @@ Why each choice was made (CSRNet over YOLO, transfer learning, Streamlit): [DECI
 | Published CSRNet paper (for reference) | 68.2 | 115.0 |
 
 - The test images average 433 people, so v2 is off by about **18%** on average.
-- **v1 â†’ v2 changes:** a lower learning rate, fine-tuning only VGG-16's last block, a larger validation set, and more epochs with learning-rate halving. v2 beats v1 at every crowd size.
+- **v1 → v2 changes:** a lower learning rate, fine-tuning only VGG-16's last block, a larger validation set, and more epochs with learning-rate halving. v2 beats v1 at every crowd size.
 - Notebooks: [v1](notebooks/01_counting_model_partA.ipynb), [v2 with the v1 vs v2 comparison](notebooks/02_counting_model_partA_v2.ipynb)
 
 ### Hybrid counter: final test on held-out photos
@@ -96,7 +96,7 @@ Scored once, with the thresholds frozen ([notebook 06](notebooks/06_hybrid_heldo
 
 | Test photos | Old MAE | Hybrid MAE | Change |
 |---|---|---|---|
-| Everyday groups, 1â€“13 people (COCO, 150 photos) | 6.52 | **3.53** | 46% better |
+| Everyday groups, 1–13 people (COCO, 150 photos) | 6.52 | **3.53** | 46% better |
 | Dense crowds (ShanghaiTech A, 182 photos) | 79.6 | 87.0 | 9% worse |
 | Street crowds (ShanghaiTech B, 316 photos) | 13.4 | 17.0 | 27% worse |
 
@@ -104,12 +104,12 @@ The hybrid is much better on the everyday photos it was built for, and gives up 
 
 ### Larger groups: tiling and a group check
 
-Measured on photos with 14â€“38 separately labelled people from Open Images ([notebook 07](notebooks/07_large_groups.ipynb)).
+Measured on photos with 14–38 separately labelled people from Open Images ([notebook 07](notebooks/07_large_groups.ipynb)).
 
 | Test photos | Before | After |
 |---|---|---|
-| Groups of 14â€“38 people (Open Images, 26 photos) | 25.4 | **18.5** |
-| Everyday groups, 1â€“13 people (COCO, 150 photos) | 3.53 | 3.45 |
+| Groups of 14–38 people (Open Images, 26 photos) | 25.4 | **18.5** |
+| Everyday groups, 1–13 people (COCO, 150 photos) | 3.53 | 3.45 |
 | Dense crowds (ShanghaiTech A, 182 photos) | 87.0 | 86.9 |
 | Street crowds (ShanghaiTech B, 316 photos) | 17.0 | 16.2 |
 
@@ -120,10 +120,10 @@ These numbers include a later fix for people cut in half by a tile edge and coun
 ## Limitations
 
 - **Counting models** were trained on ShanghaiTech photos. Photos with very different angles, lighting or places may count less accurately. Both models still overcount sparse scenes a little.
-- **Small groups at eye level** used to be badly overcounted by CSRNet: on 225 everyday COCO photos with 1â€“13 people it was off by 7.2 people on average, and overcounted by 6.0 ([diagnosis](notebooks/05_accuracy_diagnosis.ipynb)). The hybrid cuts the error on held-out photos from 6.52 to 3.53, but it is still only exact on 39% of them.
-- **Larger groups are improved, not solved.** On 26 test photos of 14â€“38 people the typical error is 4.5 people, and 4 photos are still off by 30 or more.
+- **Small groups at eye level** used to be badly overcounted by CSRNet: on 225 everyday COCO photos with 1–13 people it was off by 7.2 people on average, and overcounted by 6.0 ([diagnosis](notebooks/05_accuracy_diagnosis.ipynb)). The hybrid cuts the error on held-out photos from 6.52 to 3.53, but it is still only exact on 39% of them.
+- **Larger groups are improved, not solved.** On 26 test photos of 14–38 people the typical error is 4.5 people, and 4 photos are still off by 30 or more.
 - **Tall people standing close together can still be miscounted.** A line of 11 players is counted as 9.
-- **Eye-level groups of about 40â€“150 people are unmeasured**, because no suitable labelled photos were available.
+- **Eye-level groups of about 40–150 people are unmeasured**, because no suitable labelled photos were available.
 - **The detector counts people it can see.** Heavily hidden people, or groups larger than about 40, go to CSRNet instead.
 
 ## Project layout
@@ -135,7 +135,7 @@ notebooks/
   03_counting_model_partB.ipynb      CSRNet on ShanghaiTech B
   05_accuracy_diagnosis.ipynb        train/val/test check + everyday small-group photos (COCO)
   06_hybrid_heldout_test.ipynb       final test of the hybrid counter on held-out photos
-  07_large_groups.ipynb              tiling and a group check for 14â€“38 people (Open Images)
+  07_large_groups.ipynb              tiling and a group check for 14–38 people (Open Images)
   08_tile_join_fix.ipynb             joining people cut in half by a tile edge
   09_d2_detector_check.ipynb         would the bigger EfficientDet-D2 count better? (no: kept Lite4)
   10_fresh_test_set.ipynb            new photos: router training and a locked final test
@@ -167,7 +167,7 @@ py -3.12 -m venv .venv
 ```
 
 1. Download ShanghaiTech into `data/shanghaitech/` (see [DATASETS.md](DATASETS.md)).
-2. Run the notebooks in `notebooks/`. They save the trained counting weights to `weights/`. On CPU, TensorFlow's oneDNN option is turned off in the first cell, because it made full-image counting about 60Ã— slower on our machine.
+2. Run the notebooks in `notebooks/`. They save the trained counting weights to `weights/`. On CPU, TensorFlow's oneDNN option is turned off in the first cell, because it made full-image counting about 60× slower on our machine.
 3. Start the app:
 
 ```bash
