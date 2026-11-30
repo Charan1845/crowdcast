@@ -138,6 +138,7 @@ notebooks/
   07_large_groups.ipynb              tiling and a group check for 14–38 people (Open Images)
   08_tile_join_fix.ipynb             joining people cut in half by a tile edge
   09_d2_detector_check.ipynb         would the bigger EfficientDet-D2 count better? (no: kept Lite4)
+  10_fresh_test_set.ipynb            new photos: router training and a locked final test
 app/
   streamlit_app.py                   entry point
   app_pages/count_crowd.py           the counting page

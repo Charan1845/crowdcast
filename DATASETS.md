@@ -97,3 +97,13 @@ Research notes on the datasets Crowdcast plans to use: where to get them, what's
 - **Source:** [Open Images](https://storage.googleapis.com/openimages/web/download_v7.html) validation boxes (Person, Man, Woman, Boy, Girl).
 - **Subset used** (`data/openimages/large_groups.csv`, not committed): 52 photos with 14–38 people, 26 tuning and 26 test. Photos with a "group of people" box or a depiction of a person are excluded, and overlapping boxes for the same person are merged.
 - **License:** annotations CC BY 4.0. Images are listed as CC BY 2.0, so they're used locally for evaluation and not redistributed.
+
+## Fresh split: router training and a locked test (2026-11-30)
+
+- **Why:** the earlier test photos were looked at several times while fixing the app, so they can't fairly prove new improvements.
+- **What** (`data/fresh/fresh_split.csv`, not committed; built by [notebook 10](notebooks/10_fresh_test_set.ipynb)):
+  - **COCO 2017 validation**, photos not used before, same rules as the earlier subset: 103 locked test (50 with 1–5 people, 50 with 6–10, 3 with 11) and 282 for router training.
+  - **Open Images test split**, same rules as the earlier larger-group subset: 98 locked test and 97 for router training, 14–88 people.
+- **Locked:** the locked test photos are not looked at until the final check. Fingerprint of the list (SHA-256): `a019b7f3470f540c60dfc2f8cdb77f0638816a635cf7415a6d9b001f7673db3e`.
+- **ShanghaiTech** has no unused photos, so its test scores are reported separately and marked as reused.
+- **License:** same as the sources above (annotations CC BY 4.0; images used locally, not redistributed).
